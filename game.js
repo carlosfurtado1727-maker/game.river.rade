@@ -135,14 +135,41 @@ const ALIEN_SPRITE = [
     "P..........P"
 ];
 
-// Vetor com todos os sprites dos inimigos por nível (1 a 6)
+// Nível 7: Discos Voadores / UFOs (14x7 pixels)
+const UFO_SPRITE = [
+    "....GGGGGG....",
+    "..GGCCCCCCGG..",
+    "GGCCWWWWWWCCGG",
+    "GGGGGGGGGGGGGG",
+    ".YYYYWWWWYYYY.",
+    "..YY......YY..",
+    "...Y......Y..."
+];
+
+// Nível 8: Besouros Espaciais / Insectoids (14x10 pixels)
+const INSECTOID_SPRITE = [
+    "..R........R..",
+    "...R......R...",
+    "....YYYYYY....",
+    "...YWWWWWWY...",
+    "..YYYYYYYYYY..",
+    "YYYYYYYYYYYYYY",
+    "YY..YYYYYY..YY",
+    "Y....YYYY....Y",
+    ".....Y..Y.....",
+    "....Y....Y...."
+];
+
+// Vetor com todos os sprites dos inimigos por nível (1 a 8)
 const ENEMY_SPRITES = [
     HAMBURGER_SPRITE,
     COOKIE_SPRITE,
     IRON_SPRITE,
     BOWTIE_SPRITE,
     DIAMOND_SPRITE,
-    ALIEN_SPRITE
+    ALIEN_SPRITE,
+    UFO_SPRITE,
+    INSECTOID_SPRITE
 ];
 
 // Cores dos inimigos correspondentes ao nível (para lasers e explosões)
@@ -152,7 +179,9 @@ const LEVEL_COLORS = [
     '#00FFFF', // Ciano do Ferro
     '#FF0055', // Vermelho da Gravata
     '#00FF66', // Verde/Ciano do Diamante
-    '#FF00FF'  // Rosa/Roxo do Alien
+    '#FF00FF', // Rosa/Roxo do Alien 1
+    '#00FFCC', // Ciano/Verde do UFO
+    '#FF3300'  // Vermelho do Insectoid
 ];
 
 // -------------------------------------------------------------
@@ -416,28 +445,61 @@ class Star {
     }
 }
 
-// Projétil (Laser) do jogador ou dos inimigos
+// Projétil (Laser/Míssil) do jogador ou dos inimigos
 class Laser {
     constructor(x, y, dy, color = '#FFFFFF', isEnemy = false) {
         this.x = x;
         this.y = y;
-        this.width = 2;
-        this.height = 10;
+        this.width = isEnemy ? 2 : 6; // O míssil do jogador é mais largo
+        this.height = isEnemy ? 10 : 14;
         this.dy = dy; // direção/velocidade vertical
         this.color = color;
         this.isEnemy = isEnemy;
     }
 
-    update(dt) {
+    update(dt, playerVx = 0) {
         this.y += this.dy * dt;
+        if (!this.isEnemy) {
+            // Míssil guiado: acompanha o deslocamento horizontal da nave do jogador
+            this.x += playerVx * dt;
+        }
     }
 
     draw(ctx) {
-        ctx.fillStyle = this.color;
-        ctx.shadowColor = this.color;
-        ctx.shadowBlur = 4; // Brilho neon sutil
-        ctx.fillRect(this.x - this.width / 2, this.y, this.width, this.height);
-        ctx.shadowBlur = 0; // Reseta sombra
+        if (this.isEnemy) {
+            ctx.fillStyle = this.color;
+            ctx.shadowColor = this.color;
+            ctx.shadowBlur = 4; // Brilho neon sutil
+            ctx.fillRect(this.x - this.width / 2, this.y, this.width, this.height);
+            ctx.shadowBlur = 0; // Reseta sombra
+        } else {
+            // Desenha um Míssil Retrô Estilizado com Rastro de Fogo
+            ctx.save();
+            const w = this.width;
+            const h = this.height;
+            const x = this.x - w / 2;
+            const y = this.y;
+
+            // Corpo do míssil (Branco/Prata)
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(x + 1.5, y + 3, w - 3, h - 7);
+
+            // Bico e Aletas (Vermelho neon)
+            ctx.fillStyle = '#FF0055';
+            ctx.fillRect(x + 2, y, w - 4, 3); // Bico
+            ctx.fillRect(x, y + h - 5, 1.5, 3); // Aleta esquerda
+            ctx.fillRect(x + w - 1.5, y + h - 5, 1.5, 3); // Aleta direita
+
+            // Fogo da propulsão oscilante (Laranja/Amarelo)
+            if (Math.random() > 0.4) {
+                ctx.fillStyle = '#FFE600';
+                ctx.fillRect(x + 2, y + h - 4, w - 4, 4);
+            } else {
+                ctx.fillStyle = '#FF6A00';
+                ctx.fillRect(x + 2.5, y + h - 4, w - 5, 3);
+            }
+            ctx.restore();
+        }
     }
 
     // Retorna a caixa de colisão
@@ -450,6 +512,7 @@ class Laser {
         };
     }
 }
+
 
 // Jogador (Nave)
 class Player {
@@ -525,8 +588,8 @@ class Enemy {
         this.gridY = gridY;
         this.levelIndex = levelIndex;
         
-        // Define o sprite e cores com base no nível atual (loop de 6 níveis)
-        const spriteId = (levelIndex - 1) % 6;
+        // Define o sprite e cores com base no nível atual (loop de 8 níveis)
+        const spriteId = (levelIndex - 1) % 8;
         this.sprite = ENEMY_SPRITES[spriteId];
         
         // Dimensões do inimigo na tela
@@ -918,7 +981,7 @@ class Game {
         // 3. Atualiza Projéteis do Jogador
         for (let i = this.playerLasers.length - 1; i >= 0; i--) {
             const laser = this.playerLasers[i];
-            laser.update(dt);
+            laser.update(dt, this.player.vx);
             // Remove se saiu da tela
             if (laser.y < 0) {
                 this.playerLasers.splice(i, 1);
@@ -1014,9 +1077,9 @@ class Game {
         this.level++;
         sound.playLevelComplete();
         
-        // Limite padrão de 6 níveis para o layout original + Aliens
-        // Se passar do nível 6, continua de forma progressiva com Hambúrgueres mais rápidos (dificuldade infinita)
-        if (this.level > 6) {
+        // Limite padrão de 8 níveis para o layout original + Aliens + Novas naves
+        // Se passar do nível 8, continua de forma progressiva com Hambúrgueres mais rápidos (dificuldade infinita)
+        if (this.level > 8) {
             // Opcional: mostrar vitória após fechar o loop do Atari ou continuar infinitamente.
             // Para arcade real, o loop continua subindo a velocidade. Vamos continuar o loop!
         }
@@ -1058,12 +1121,12 @@ class Game {
 
             this.ctx.font = '14px "Press Start 2P"';
             this.ctx.textAlign = 'center';
-            this.ctx.fillStyle = LEVEL_COLORS[(this.level - 1) % 6];
+            this.ctx.fillStyle = LEVEL_COLORS[(this.level - 1) % 8];
             
             // Efeito piscante
             if (Math.floor(Date.now() / 200) % 2 === 0) {
-                const levelName = ['HAMBURGERS', 'COOKIES', 'IRONS', 'BOWTIES', 'DIAMONDS', 'ALIENS'];
-                const currentName = levelName[(this.level - 1) % 6] || 'MEGAMANIA';
+                const levelName = ['HAMBURGERS', 'COOKIES', 'IRONS', 'BOWTIES', 'DIAMONDS', 'ALIENS', 'UFOS', 'INSECTOIDS'];
+                const currentName = levelName[(this.level - 1) % 8] || 'MEGAMANIA';
                 this.ctx.fillText(`LEVEL ${this.level}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
                 this.ctx.font = '9px "Press Start 2P"';
                 this.ctx.fillText(currentName, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 10);

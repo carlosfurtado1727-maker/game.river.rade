@@ -122,13 +122,27 @@ const DIAMOND_SPRITE = [
     ".....W....."
 ];
 
-// Vetor com todos os sprites dos inimigos por nível (1 a 5)
+// Nível 6: Aliens Espaciais (12x9 pixels)
+const ALIEN_SPRITE = [
+    "...P....P...",
+    "..P.P..P.P..",
+    ".PPPPPPPPPP.",
+    "PP.PP..PP.PP",
+    "PPPPPPPPPPPP",
+    ".PPPPPPPPPP.",
+    "..P.PPPP.P..",
+    ".P..P..P..P.",
+    "P..........P"
+];
+
+// Vetor com todos os sprites dos inimigos por nível (1 a 6)
 const ENEMY_SPRITES = [
     HAMBURGER_SPRITE,
     COOKIE_SPRITE,
     IRON_SPRITE,
     BOWTIE_SPRITE,
-    DIAMOND_SPRITE
+    DIAMOND_SPRITE,
+    ALIEN_SPRITE
 ];
 
 // Cores dos inimigos correspondentes ao nível (para lasers e explosões)
@@ -137,7 +151,8 @@ const LEVEL_COLORS = [
     '#FFE600', // Amarelo do Cookie
     '#00FFFF', // Ciano do Ferro
     '#FF0055', // Vermelho da Gravata
-    '#00FF66'  // Verde/Ciano do Diamante
+    '#00FF66', // Verde/Ciano do Diamante
+    '#FF00FF'  // Rosa/Roxo do Alien
 ];
 
 // -------------------------------------------------------------
@@ -510,8 +525,8 @@ class Enemy {
         this.gridY = gridY;
         this.levelIndex = levelIndex;
         
-        // Define o sprite e cores com base no nível atual (loop de 5 níveis)
-        const spriteId = levelIndex % 5;
+        // Define o sprite e cores com base no nível atual (loop de 6 níveis)
+        const spriteId = (levelIndex - 1) % 6;
         this.sprite = ENEMY_SPRITES[spriteId];
         
         // Dimensões do inimigo na tela
@@ -999,9 +1014,9 @@ class Game {
         this.level++;
         sound.playLevelComplete();
         
-        // Limite padrão de 5 níveis para o layout original
-        // Se passar do nível 5, continua de forma progressiva com Hambúrgueres mais rápidos (dificuldade infinita)
-        if (this.level > 5) {
+        // Limite padrão de 6 níveis para o layout original + Aliens
+        // Se passar do nível 6, continua de forma progressiva com Hambúrgueres mais rápidos (dificuldade infinita)
+        if (this.level > 6) {
             // Opcional: mostrar vitória após fechar o loop do Atari ou continuar infinitamente.
             // Para arcade real, o loop continua subindo a velocidade. Vamos continuar o loop!
         }
@@ -1043,12 +1058,12 @@ class Game {
 
             this.ctx.font = '14px "Press Start 2P"';
             this.ctx.textAlign = 'center';
-            this.ctx.fillStyle = LEVEL_COLORS[(this.level - 1) % 5];
+            this.ctx.fillStyle = LEVEL_COLORS[(this.level - 1) % 6];
             
             // Efeito piscante
             if (Math.floor(Date.now() / 200) % 2 === 0) {
-                const levelName = ['HAMBURGERS', 'COOKIES', 'IRONS', 'BOWTIES', 'DIAMONDS'];
-                const currentName = levelName[(this.level - 1) % 5] || 'MEGAMANIA';
+                const levelName = ['HAMBURGERS', 'COOKIES', 'IRONS', 'BOWTIES', 'DIAMONDS', 'ALIENS'];
+                const currentName = levelName[(this.level - 1) % 6] || 'MEGAMANIA';
                 this.ctx.fillText(`LEVEL ${this.level}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
                 this.ctx.font = '9px "Press Start 2P"';
                 this.ctx.fillText(currentName, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 10);

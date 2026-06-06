@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Megamania Remake - Atari Classic</title>
+    <!-- Fonte Retro Arcade do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="arcade-cabinet">
+        <!-- Topo da Cabine de Arcade -->
+        <header class="arcade-marquee">
+            <h1 class="marquee-title">MEGAMANIA</h1>
+            <div class="marquee-subtitle">REMAKE 8-BIT</div>
+        </header>
+
+        <!-- Painel Central com a Tela de Jogo -->
+        <div class="arcade-screen-container">
+            <!-- Camadas de Overlay para Interface e Telas de Status -->
+            <div id="start-screen" class="overlay active">
+                <div class="pixel-art-decor"></div>
+                <h2 class="neon-purple">START GAME</h2>
+                <p class="blink-text select-mode-prompt">PRESS START BUTTON OR ENTER</p>
+                <div class="instructions-panel">
+                    <h3>CONTROLES:</h3>
+                    <div class="controls-list">
+                        <div><span class="key-cap">&larr;</span> <span class="key-cap">&rarr;</span> ou <span class="key-cap">A</span> <span class="key-cap">D</span> : Mover</div>
+                        <div><span class="key-cap">ESPAÇO</span> : Atirar (Rápido)</div>
+                    </div>
+                    <div class="mobile-note">No celular, use os botões virtuais na parte inferior da tela!</div>
+                </div>
+                <button id="start-btn" class="arcade-btn green-btn">START</button>
+            </div>
+
+            <div id="game-over-screen" class="overlay">
+                <h2 class="neon-red">GAME OVER</h2>
+                <div class="stats-panel">
+                    <p>SCORE: <span id="final-score">00000</span></p>
+                    <p>FASE ATINGIDA: <span id="final-level">1</span></p>
+                </div>
+                <p class="blink-text">TAP RESTART OR PRESS ENTER</p>
+                <button id="restart-btn" class="arcade-btn red-btn">RESTART</button>
+            </div>
+
+            <div id="victory-screen" class="overlay">
+                <h2 class="neon-gold">VICTORY!</h2>
+                <div class="stats-panel">
+                    <p>SCORE FINAL: <span id="victory-score">00000</span></p>
+                    <p>VOCÊ ZEROU O ARCADE!</p>
+                </div>
+                <p class="blink-text">PRESS START TO PLAY AGAIN</p>
+                <button id="victory-btn" class="arcade-btn gold-btn">PLAY AGAIN</button>
+            </div>
+
+            <!-- Canvas de Renderização do Jogo -->
+            <canvas id="gameCanvas" width="480" height="360"></canvas>
+            
+            <!-- Scanlines e Flicker CRT para Efeito Nostálgico -->
+            <div class="crt-overlay"></div>
+        </div>
+
+        <!-- Painel de Controles Físicos / Mobile -->
+        <div class="arcade-panel-bottom">
+            <!-- Painel Mobile (Ocultado em telas de PC via CSS, mas ativado em touch screens) -->
+            <div class="mobile-controls" id="mobile-controls-panel">
+                <div class="dpad-container">
+                    <button id="btn-left" class="control-btn dir-btn" aria-label="Mover Esquerda">
+                        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" fill="currentColor"/></svg>
+                    </button>
+                    <button id="btn-right" class="control-btn dir-btn" aria-label="Mover Direita">
+                        <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" fill="currentColor"/></svg>
+                    </button>
+                </div>
+                <div class="action-container">
+                    <button id="btn-fire" class="control-btn fire-btn" aria-label="Atirar">
+                        <span class="btn-inner">FIRE</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Informações Estilizadas do Gabinete de Arcade -->
+            <div class="cabinet-bezel-footer">
+                <div class="footer-decor-lines"></div>
+                <div class="arcade-status-leds">
+                    <div class="led" id="led-p1">P1</div>
+                    <div class="led-light active green"></div>
+                    <div class="led" id="led-credits">CREDITS 01</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script de Lógica do Jogo -->
+    <script src="game.js"></script>
+</body>
+</html>
